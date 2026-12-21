@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘 얼마나 마셨니?">
 <title>오늘 얼마나 마셨니?</title>
 <style>
 :root{
@@ -13,6 +16,17 @@
 *{box-sizing:border-box}
 html{touch-action:manipulation;overflow-x:clip;scrollbar-gutter:stable}
 body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:env(safe-area-inset-top);
+  background:#ffffff;
+  z-index:60;
+  pointer-events:none;
+}
 button,input,select,textarea{font-family:inherit}
 select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,input:focus-visible{outline:none}
 
@@ -45,17 +59,6 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
   padding-top:calc(18px + env(safe-area-inset-top));
   padding-bottom:8px;
   margin-bottom:10px;
-}
-.home-sticky-header::before{
-  content:"";
-  position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  height:env(safe-area-inset-top);
-  background:var(--bg);
-  z-index:40;
-  pointer-events:none;
 }
 .header-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .app-title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
