@@ -16,17 +16,6 @@
 *{box-sizing:border-box}
 html{touch-action:manipulation;overflow-x:clip;scrollbar-gutter:stable}
 body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
-body::before{
-  content:"";
-  position:fixed;
-  top:0;
-  left:0;
-  right:0;
-  height:env(safe-area-inset-top);
-  background:#ffffff;
-  z-index:60;
-  pointer-events:none;
-}
 button,input,select,textarea{font-family:inherit}
 select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,input:focus-visible{outline:none}
 
