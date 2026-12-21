@@ -1897,35 +1897,26 @@ document.getElementById('addDrinkBtn').onclick = () => {
 };
 
 async function downloadFile(filename, content, mime) {
-  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   const blob = new Blob([content], { type: mime });
-  const file = typeof File === 'function' ? new File([blob], filename, { type: mime }) : null;
-
-  if (isStandalone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: filename });
-      return true;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return false;
-    }
-  }
-
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
   return true;
 }
 
 document.getElementById('exportJsonBtn').onclick = async () => {
-  const ok = await downloadFile(`drink-log-${todayKey()}.json`, JSON.stringify(state, null, 2), 'application/json');
+  const ok = await downloadFile(
+    `drink-log-${todayKey()}.json`,
+    JSON.stringify(state, null, 2),
+    'application/octet-stream'
+  );
   if (ok) toast('JSON 백업을 저장했어요.');
 };
-
 document.getElementById('exportCsvBtn').onclick = async () => {
   const rows = [['날짜', '시간', '주류', '수량', '도수(%)', '1회용량(ml)', '총용량(ml)', '순수알코올(g)'],
     ...state.records.map(r => [r.date, r.time, r.name, r.qty, r.abv, r.unitMl, r.totalMl, fmtNum(r.grams, 2)])];
