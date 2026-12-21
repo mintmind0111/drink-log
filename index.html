@@ -38,7 +38,25 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 .divider{border:none;border-top:1px solid var(--line);margin:18px 0}
 
 /* 홈 상단 헤더: 타이틀 좌측 + 날짜 이동(오늘·‹›) 우측 컴팩트 배치 */
-.home-sticky-header{background:var(--bg);padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:8px;margin-bottom:10px}
+.home-sticky-header{
+  position:relative;
+  z-index:2;
+  background:var(--bg);
+  padding-top:calc(18px + env(safe-area-inset-top));
+  padding-bottom:8px;
+  margin-bottom:10px;
+}
+.home-sticky-header::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:env(safe-area-inset-top);
+  background:var(--bg);
+  z-index:40;
+  pointer-events:none;
+}
 .header-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .app-title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
 .date-controls{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
