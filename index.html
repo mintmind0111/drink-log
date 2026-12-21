@@ -22,7 +22,7 @@ body::before{
   top:0;
   left:0;
   right:0;
-  height:env(safe-area-inset-top);
+  height:max(env(safe-area-inset-top), 54px);
   background:#ffffff;
   z-index:60;
   pointer-events:none;
@@ -56,7 +56,7 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
   position:relative;
   z-index:2;
   background:var(--bg);
-  padding-top:calc(18px + env(safe-area-inset-top));
+  padding-top:calc(28px + env(safe-area-inset-top));
   padding-bottom:8px;
   margin-bottom:10px;
 }
