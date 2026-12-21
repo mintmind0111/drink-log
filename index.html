@@ -24,7 +24,7 @@ body::before{
   right:0;
   height:env(safe-area-inset-top);
   background:#ffffff;
-  z-index:1;
+  z-index:60;
   pointer-events:none;
 }
 button,input,select,textarea{font-family:inherit}
@@ -55,6 +55,8 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
   position:relative;
   z-index:2;
   background:var(--bg);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
   padding-top:calc(18px + env(safe-area-inset-top));
   padding-bottom:8px;
   margin-bottom:10px;
@@ -233,8 +235,17 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 .empty-msg{text-align:center;color:var(--muted);font-size:12px;padding:16px 8px}
 
 /* 통계 탭 */
-.stats-sticky-header{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px;margin-bottom:8px}
-.period-tabs{display:grid;grid-template-columns:repeat(3,56px);align-items:center;justify-items:center;width:fit-content;margin:0 auto;border-bottom:1px solid var(--line)}
+.stats-sticky-header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:var(--bg);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  padding-top:calc(8px + env(safe-area-inset-top));
+  padding-bottom:6px;
+  margin-bottom:8px;
+}.period-tabs{display:grid;grid-template-columns:repeat(3,56px);align-items:center;justify-items:center;width:fit-content;margin:0 auto;border-bottom:1px solid var(--line)}
 .period-tab{position:relative;width:100%;border:none;background:transparent;height:36px;display:inline-flex;align-items:center;justify-content:center;color:#868991;cursor:pointer;padding:0}
 .period-tab.active{color:#24529c}
 .period-tab.active::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:#3b6ec2}
