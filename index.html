@@ -14,7 +14,7 @@
 <title>오늘 얼마나 마셨니?</title>
 <style>
 :root{
-  --bg:#ffffff;--surface:#ffffff;--ink:#222325;--muted:#868991;--line:#e6e8ed;
+  --bg:#ffffff;--surface:#ffffff;--ink:#222325;--muted:#868991;--line:#eef0f4;
   --accent:#3568b8;--accent-soft:#eef3fb;
 }
 *{box-sizing:border-box}
@@ -65,7 +65,7 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
   width:100%;
   aspect-ratio:1 / .92;
   max-height:none;
-  border:1px solid var(--line);
+  border:3.5px solid var(--line);
   border-radius:26px;
   padding:22px 22px 18px;
   margin-bottom:10px;
@@ -75,24 +75,45 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
   justify-content:space-between;
   gap:12px;
   cursor:pointer;
-  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
-  box-shadow:0 4px 16px rgba(15,23,42,0.035)
+  transition:background-color .2s ease,border-color .2s ease;
+  box-shadow:none
 }
 .status-card.is-drink-ended{
-  box-shadow:0 4px 16px rgba(15,23,42,0.06),inset 0 0 0 1.5px rgba(34,35,37,0.22)
+  border-color:#1f2328;
+  box-shadow:none
 }
 @media (max-height:780px){
   .status-card{aspect-ratio:auto;min-height:198px;max-height:252px;padding:16px 18px 14px;border-radius:18px}
 }
-.status-card.tier-0{background:#f4fbf7;border-color:#c9e8d5}
-.status-card.tier-80{background:#fcfbf0;border-color:#efe3a8}
-.status-card.tier-100{background:#fff8eb;border-color:#f6d49b}
-.status-card.tier-110{background:#fff3eb;border-color:#f4c3a4}
-.status-card.tier-120{background:#fff0f0;border-color:#f2b6b6}
-.status-card.tier-140{background:#fde6e8;border-color:#e89aa1}
+.status-card.tier-0{background:#f4fbf7;border-color:#9dd4b5}
+.status-card.tier-80{background:#fcfbf0;border-color:#e3cf74}
+.status-card.tier-100{background:#fff8eb;border-color:#ebb967}
+.status-card.tier-110{background:#fff3eb;border-color:#e89f72}
+.status-card.tier-120{background:#fff0f0;border-color:#e48585}
+.status-card.tier-140{background:#fde6e8;border-color:#d86974}
+.status-card.is-drink-ended.tier-0{background:#e3f4ea}
+.status-card.is-drink-ended.tier-80{background:#f5f0cf}
+.status-card.is-drink-ended.tier-100{background:#ffebd0}
+.status-card.is-drink-ended.tier-110{background:#ffe0cc}
+.status-card.is-drink-ended.tier-120{background:#ffd6d6}
+.status-card.is-drink-ended.tier-140{background:#f9c4c9}
 
 .status-top-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#4a4d54;letter-spacing:-.02em}
-.status-cutoff-hint{font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.status-top-left{display:inline-flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden}
+#statusDateLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-cutoff-hint{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.status-gear-slot{
+  width:28px;height:24px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:flex-end;
+}
+.status-gear-btn{
+  display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:999px;color:#1f2328;border:1px solid rgba(34,35,37,0.22);
+  background:rgba(255,255,255,0.92);line-height:1;cursor:pointer;padding:0;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease
+}
+.status-gear-btn.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+.status-gear-btn:active{opacity:.72}
 
 .status-hero{text-align:center;padding:4px 0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .status-headline-btn{
@@ -149,7 +170,7 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 .fav-grid-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%}
 .fav-chip{
   min-height:66px;
-  border:1px solid #dfe3e8;
+  border:0.5px solid #e9ecf1;
   background:#ffffff;
   border-radius:13px;
   padding:7px 3px;
@@ -416,13 +437,38 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 .inline-add-grid{display:grid;grid-template-columns:1fr 72px 78px auto;gap:6px;align-items:center}
 .inline-add-grid input,.inline-add-grid select{border:1px solid var(--line);border-radius:9px;padding:7px 8px;font-size:12px;background:#fff;min-width:0}
 
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222325;color:#fff;padding:9px 15px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);bottom:auto;transform:translate(-50%,-50%);background:#222325;color:#fff;padding:9px 15px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;white-space:nowrap;box-shadow:0 8px 22px rgba(15,23,42,0.18)}
 .toast.show{opacity:1}
 
 .calc-result-box{margin-top:14px;padding:16px 14px;border:1px solid var(--line);border-radius:14px;background:#fafbfc;text-align:center}
 .calc-result-label{font-size:12px;font-weight:650;color:var(--muted);margin-bottom:4px}
 .calc-result-val{font-size:28px;font-weight:850;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .calc-result-sub{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+.status-card,
+.record-list,
+.summary-box,
+.add-form,
+.manage-item,
+.cal-day,
+.bottom-nav-inner,
+.modal-card,
+.date-pill-btn,
+.mini-nav-btn,
+.icon-btn{
+  border-width:0.5px;
+}
+.status-card.is-drink-ended{
+  box-shadow:0 4px 16px rgba(15,23,42,0.05),inset 0 0 0 1px rgba(34,35,37,0.16);
+}
+.cal-day.today{
+  outline:1px solid var(--accent);
+  outline-offset:-1px;
+}
+.cal-day.selected{
+  border-color:#222325;
+  box-shadow:0 0 0 1px #222325 inset;
+}
 </style>
 </head>
 <body>
@@ -451,8 +497,15 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 
       <section class="status-card tier-0" id="statusCard">
         <div class="status-top-meta">
-          <span id="statusDateLabel"></span>
-          <span class="status-cutoff-hint">· 다음날 06:00까지</span>
+          <div class="status-top-left">
+            <span id="statusDateLabel"></span>
+            <span class="status-cutoff-hint" id="statusCutoffHint">다음날 06:00까지</span>
+          </div>
+          <div class="status-gear-slot">
+            <button type="button" class="status-gear-btn" id="driveGearBtn" title="음주 종료 시각 수정" aria-label="음주 종료 시각 수정">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
         </div>
         <div class="status-hero">
           <button type="button" class="status-headline-btn" id="statusCriteriaBtn" title="판정 기준 보기 및 수정">
@@ -582,10 +635,11 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
   </div>
 </nav>
 
+<div class="toast" id="toast"></div>
+
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-card" id="modalCard"></div>
 </div>
-<div class="toast" id="toast"></div>
 
 <script>
 const STORAGE_KEY = 'drinkLogApp_v13';
@@ -709,9 +763,34 @@ function calcGrams(abv, ml, qty) { return Number(abv) * Number(ml) * Number(qty)
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 let toastTimer;
+function positionToastNearCard(el) {
+  const card = document.getElementById('statusCard');
+  const homeView = document.getElementById('view-home');
+  const isHomeVisible = homeView && homeView.style.display !== 'none';
+  if (card && isHomeVisible) {
+    const r = card.getBoundingClientRect();
+    const hero = card.querySelector('.status-hero');
+    const drive = card.querySelector('.drive-box');
+    let targetY = r.top + r.height * 0.72;
+    if (hero && drive) {
+      const hr = hero.getBoundingClientRect();
+      const dr = drive.getBoundingClientRect();
+      targetY = (hr.bottom + dr.top) / 2 - 24;// ← 여기 (-6이면 위로, +6이면 아래로)
+    }
+    const centerX = r.left + r.width / 2;
+    el.style.left = `${Math.round(centerX)}px`;
+    el.style.top = `${Math.round(targetY)}px`;
+    el.style.transform = 'translate(-50%, -50%)';
+  } else {
+    el.style.left = '50%';
+    el.style.top = 'calc(env(safe-area-inset-top) + 64px)';
+    el.style.transform = 'translate(-50%, 0)';
+  }
+}
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  positionToastNearCard(el);
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
@@ -740,12 +819,73 @@ function setDrinkEndTime(drinkingDay, isoOrNull) {
   localStorage.setItem(DRINK_END_KEY, JSON.stringify(map));
 }
 
+function formatEndTimeShort(isoStr, baseDateStr) {
+  const dt = new Date(isoStr);
+  if (Number.isNaN(dt.getTime())) return '';
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  const dKey = todayKey(dt);
+  if (dKey !== baseDateStr) return `${dt.getMonth() + 1}/${dt.getDate()} ${hh}:${mm}`;
+  return `${hh}:${mm}`;
+}
+
+function openDrinkEndModal(drinkingDay) {
+  const existingIso = getDrinkEndTime(drinkingDay);
+  const baseDt = existingIso ? new Date(existingIso) : new Date();
+  const validDt = Number.isNaN(baseDt.getTime()) ? new Date() : baseDt;
+  const dateVal = todayKey(validDt);
+  const timeVal = `${String(validDt.getHours()).padStart(2, '0')}:${String(validDt.getMinutes()).padStart(2, '0')}`;
+  openModal(`
+    <div class="modal-head">
+      <strong class="modal-title">음주 종료 시각 수정</strong>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="닫기" title="닫기">${CLOSE_SVG}</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+      ${esc(formatKoreanDateWithDow(drinkingDay))} · 종료 시각을 기준으로 운전 가능 시각이 계산됩니다.
+    </div>
+    <div class="modal-field">
+      <label>종료 날짜</label>
+      <input type="date" id="editEndDate" value="${esc(dateVal)}">
+    </div>
+    <div class="modal-field">
+      <label>종료 시각</label>
+      <input type="time" id="editEndTime" value="${esc(timeVal)}">
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="ghost-btn" id="clearEndTimeBtn" style="color:#c53030">종료 해제</button>
+      <div class="modal-footer-right">
+        <button type="button" class="ghost-btn" id="closeModalBtn2">취소</button>
+        <button type="button" class="primary-btn" id="saveEndTimeBtn">저장</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('closeModalBtn2').onclick = closeModal;
+  document.getElementById('clearEndTimeBtn').onclick = () => {
+    setDrinkEndTime(drinkingDay, null);
+    closeModal();
+    renderHome();
+    toast('음주 종료가 해제되었습니다.');
+  };
+  document.getElementById('saveEndTimeBtn').onclick = () => {
+    const dStr = document.getElementById('editEndDate').value || dateVal;
+    const tStr = document.getElementById('editEndTime').value || timeVal;
+    const [yy, mm, dd] = dStr.split('-').map(Number);
+    const [hh, mi] = tStr.split(':').map(Number);
+    const nextDt = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, mi || 0, 0);
+    if (Number.isNaN(nextDt.getTime())) return toast('올바른 시각을 입력해 주세요.');
+    setDrinkEndTime(drinkingDay, nextDt.toISOString());
+    closeModal();
+    renderHome();
+    toast('음주 종료 시각을 저장했어요.');
+  };
+}
+
 function toggleDrinkingEnd(drinkingDay) {
   const existing = getDrinkEndTime(drinkingDay);
   if (existing) {
     setDrinkEndTime(drinkingDay, null);
     renderHome();
-    toast('다시 해제되었습니다.');
+    toast('음주 종료가 해제되었습니다.');
     return;
   }
   const now = new Date();
@@ -757,7 +897,7 @@ function toggleDrinkingEnd(drinkingDay) {
   }
   setDrinkEndTime(drinkingDay, endDt.toISOString());
   renderHome();
-  toast('음주가 종료되었습니다.');
+  toast('음주가 종료되었습니다. 톱니 버튼으로 시각을 수정할 수 있어요.');
 }
 
 document.getElementById('driveCriteriaBtn').onclick = () => {
@@ -983,7 +1123,23 @@ function renderHome() {
   document.getElementById('driveStatusText').innerHTML = driveInfo.textHtml;
 
   const hasRecordsForEnd = dayRecords.length > 0 && totalGrams > 0;
-  cardEl.classList.toggle('is-drink-ended', Boolean(driveInfo.endedAt));
+  const isEnded = Boolean(hasRecordsForEnd && driveInfo.endedAt);
+  cardEl.classList.toggle('is-drink-ended', isEnded);
+
+  const gearBtn = document.getElementById('driveGearBtn');
+  if (isEnded) {
+    gearBtn.classList.add('is-visible');
+    gearBtn.title = `음주 종료 시각 수정 (${formatEndTimeShort(driveInfo.endedAt, selectedDate)})`;
+    gearBtn.onclick = e => {
+      e.stopPropagation();
+      openDrinkEndModal(selectedDate);
+    };
+  } else {
+    gearBtn.classList.remove('is-visible');
+    gearBtn.title = '음주 종료 시각 수정';
+    gearBtn.onclick = null;
+  }
+
   cardEl.onclick = e => {
     if (e.target.closest('button')) return;
     if (!hasRecordsForEnd) return;
