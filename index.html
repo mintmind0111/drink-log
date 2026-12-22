@@ -497,7 +497,7 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
     <section class="block">
       <div class="sectionhead">
         <strong>주류 추가</strong>
-        <small>아이콘 · 도수(%) · 1회 용량(ml)</small>
+        <small>아이콘 · 도수(%) · 용량(ml)</small>
       </div>
       <div class="add-form">
         <div class="form-row">
@@ -987,7 +987,7 @@ function renderHome() {
   gridEl.innerHTML = favFive.map(dr => {
     const kind = inferDrinkIcon(dr);
     return `
-      <button type="button" class="fav-chip type-${kind}" data-instant-fav="${esc(dr.name)}" title="${esc(dr.name)} (${ICON_LABELS[kind]}) 1회 바로 추가">
+      <button type="button" class="fav-chip type-${kind}" data-instant-fav="${esc(dr.name)}" title="${esc(dr.name)} (${ICON_LABELS[kind]}) 바로 추가">
         <span class="fav-chip-icon">${DRINK_ICONS[kind] || DRINK_ICONS.spirit}</span>
         <span class="fav-chip-name">${esc(dr.name)}</span>
       </button>
@@ -1471,7 +1471,7 @@ async function downloadFile(filename, content, mime) {
 }
 document.getElementById('exportJsonBtn').onclick = async () => { if (await downloadFile(`drink-log-${todayKey()}.json`, JSON.stringify(state, null, 2), 'application/octet-stream')) toast('JSON 백업을 저장했어요.'); };
 document.getElementById('exportCsvBtn').onclick = async () => {
-  const rows = [['날짜', '시간', '주류', '수량', '도수(%)', '1회용량(ml)', '총용량(ml)', '순수알코올(g)'], ...state.records.map(r => [r.date, r.time, r.name, r.qty, r.abv, r.unitMl, r.totalMl, fmtNum(r.grams, 2)])];
+  const rows = [['날짜', '시간', '주류', '수량', '도수(%)', '기준 용량(ml)', '총용량(ml)', '순수알코올(g)'], ...state.records.map(r => [r.date, r.time, r.name, r.qty, r.abv, r.unitMl, r.totalMl, fmtNum(r.grams, 2)])];
   const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
   if (await downloadFile(`drink-log-${todayKey()}.csv`, csv, 'text/csv;charset=utf-8')) toast('CSV 파일을 저장했어요.');
 };
