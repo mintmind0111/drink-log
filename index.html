@@ -418,6 +418,11 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222325;color:#fff;padding:9px 15px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;white-space:nowrap}
 .toast.show{opacity:1}
+
+.calc-result-box{margin-top:14px;padding:16px 14px;border:1px solid var(--line);border-radius:14px;background:#fafbfc;text-align:center}
+.calc-result-label{font-size:12px;font-weight:650;color:var(--muted);margin-bottom:4px}
+.calc-result-val{font-size:28px;font-weight:850;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.calc-result-sub{font-size:11.5px;color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body>
@@ -428,6 +433,9 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
         <div class="header-bar">
           <h1 class="app-title">오늘 얼마나 마셨니?</h1>
           <div class="date-controls">
+            <button type="button" class="mini-nav-btn" id="openCalcBtn" aria-label="알코올 계산기" title="알코올 계산기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></svg>
+            </button>
             <button type="button" class="date-pill-btn is-today" id="todayBtn" title="오늘로 이동">오늘</button>
             <div class="nav-pair">
               <button type="button" class="mini-nav-btn" id="prevDayBtn" aria-label="이전 날짜">
@@ -1498,6 +1506,46 @@ function openModal(html) {
 }
 function closeModal() { modalBackdrop.classList.remove('open'); }
 modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+
+
+document.getElementById('openCalcBtn').onclick = () => {
+  openModal(`
+    <div class="modal-head">
+      <strong class="modal-title">알코올 계산기</strong>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="닫기" title="닫기">${CLOSE_SVG}</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="modal-field">
+        <label>도수 (%)</label>
+        <input type="number" step="0.1" min="0" max="100" id="calcAbv" placeholder="예: 40" inputmode="decimal">
+      </div>
+      <div class="modal-field">
+        <label>용량 (ml)</label>
+        <input type="number" step="1" min="0" id="calcMl" placeholder="예: 30" inputmode="decimal">
+      </div>
+    </div>
+    <div class="calc-result-box">
+      <div class="calc-result-label">순수 알코올양</div>
+      <div class="calc-result-val" id="calcResultVal">0g</div>
+      <div class="calc-result-sub">도수(%) × 용량(ml) × 0.008 기준</div>
+    </div>
+  `);
+  const abvEl = document.getElementById('calcAbv');
+  const mlEl = document.getElementById('calcMl');
+  const resEl = document.getElementById('calcResultVal');
+  const updateCalc = () => {
+    const abv = parseFloat(abvEl.value);
+    const ml = parseFloat(mlEl.value);
+    if (isNaN(abv) || abv <= 0 || isNaN(ml) || ml <= 0) {
+      resEl.textContent = '0g';
+      return;
+    }
+    resEl.textContent = `${fmtNum(calcGrams(abv, ml, 1), 1)}g`;
+  };
+  abvEl.addEventListener('input', updateCalc);
+  mlEl.addEventListener('input', updateCalc);
+  setTimeout(() => abvEl.focus(), 50);
+};
 
 function renderAll() { renderHome(); renderStats(); renderSettings(); }
 renderAll();
