@@ -384,7 +384,7 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.36);display:none;align-items:center;justify-content:center;padding:18px;z-index:120}
 .modal-backdrop.open{display:flex}
-.modal-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;max-height:84vh;overflow:auto}
+.modal-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;max-height:84vh;overflow-x:hidden;overflow-y:auto}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .modal-title{font-size:15px;font-weight:750}
 .modal-close{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#5a5e66;cursor:pointer;padding:0;flex-shrink:0}
@@ -396,9 +396,9 @@ select:focus,select:focus-visible,button:focus,button:focus-visible,input:focus,
 .modal-field label.fav-check-label{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:12.5px;font-weight:650;white-space:nowrap;cursor:pointer;margin-bottom:0;line-height:1;width:fit-content}
 .modal-field label.fav-check-label input[type="checkbox"]{flex-shrink:0;width:16px;height:16px;margin:0;padding:0;accent-color:#222325}
 .modal-field label.fav-check-label span{line-height:1;display:inline-block}
-.modal-field{margin-bottom:10px}
+.modal-field{margin-bottom:10px;min-width:0;max-width:100%}
 .modal-field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
-.modal-field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.modal-field input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;-webkit-appearance:none}
 .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 .modal-footer-right{display:flex;gap:8px;margin-left:auto}
 
@@ -1026,7 +1026,7 @@ function renderHome() {
           <div class="record-main">
             <span class="record-icon-badge kind-${kind}">${DRINK_ICONS[kind] || DRINK_ICONS.spirit}</span>
             <div>
-              <div class="record-name">${esc(r.name)} · ${fmtNum(r.qty, 1)}회</div>
+              <div class="record-name">${esc(r.name)}</div>
               <div class="record-sub">${esc(r.time || '')} · ${fmtNum(r.abv, 1)}% · ${r.unitMl}ml</div>
             </div>
           </div>
@@ -1131,10 +1131,11 @@ function openDrinkPickerModal(filterQuery = '') {
 function openEditRecordModal(id) {
   const rec = state.records.find(r => r.id === id);
   if (!rec) return;
+  const currentMl = Number(rec.totalMl || (Number(rec.unitMl || 0) * Number(rec.qty || 0)));
   openModal(`
     <div class="modal-field"><label>술 이름</label><input type="text" id="editRecName" maxlength="24" value="${esc(rec.name)}"></div>
     <div class="modal-field"><label>도수 (%)</label><input type="number" step="0.1" min="0.1" max="100" id="editRecAbv" value="${Number(rec.abv)}"></div>
-    <div class="modal-field"><label>수량 (회)</label><input type="number" step="0.5" min="0.5" id="editRecQty" value="${rec.qty}"></div>
+    <div class="modal-field"><label>용량 (ml)</label><input type="number" step="1" min="1" id="editRecMl" value="${Math.round(currentMl)}"></div>
     <div class="modal-field"><label>날짜</label><input type="date" id="editRecDate" value="${rec.date}"></div>
     <div class="modal-field"><label>시간</label><input type="time" id="editRecTime" value="${rec.time || '21:00'}"></div>
     <div class="modal-footer">
@@ -1148,16 +1149,18 @@ function openEditRecordModal(id) {
   document.getElementById('saveRecEditBtn').onclick = () => {
     const nextName = document.getElementById('editRecName').value.trim();
     const abv = parseFloat(document.getElementById('editRecAbv').value);
-    const q = parseFloat(document.getElementById('editRecQty').value);
+    const ml = parseFloat(document.getElementById('editRecMl').value);
     if (!nextName) return toast('술 이름을 입력해 주세요.');
     if (isNaN(abv) || abv <= 0) return toast('도수를 올바르게 입력해 주세요.');
-    if (isNaN(q) || q <= 0) return toast('수량을 올바르게 입력해 주세요.');
-    rec.name = nextName; rec.abv = abv; rec.qty = q;
+    if (isNaN(ml) || ml <= 0) return toast('용량을 올바르게 입력해 주세요.');
+    rec.name = nextName;
+    rec.abv = abv;
+    rec.totalMl = ml;
+    rec.qty = Number(rec.unitMl) > 0 ? (ml / Number(rec.unitMl)) : 1;
     rec.date = document.getElementById('editRecDate').value || rec.date;
     rec.time = document.getElementById('editRecTime').value || rec.time;
     rec.drinkingDay = getRecordDrinkingDay({ date: rec.date, time: rec.time });
-    rec.totalMl = Number(rec.unitMl) * q;
-    rec.grams = calcGrams(rec.abv, rec.unitMl, q);
+    rec.grams = calcGrams(rec.abv, ml, 1);
     saveState(); closeModal(); renderAll(); toast('기록을 수정했어요.');
   };
 }
@@ -1378,7 +1381,7 @@ function openEditDrinkModal(idx) {
     <div class="modal-head"><strong class="modal-title">주류 설정 수정</strong><button type="button" class="modal-close" id="closeModalBtn" aria-label="닫기" title="닫기">${CLOSE_SVG}</button></div>
     <div class="modal-field"><label>주류 이름</label><input type="text" id="editDrinkName" maxlength="24" value="${esc(d.name)}"></div>
     <div class="modal-field"><label>아이콘</label><div class="icon-picker-row" id="editDrinkIconPicker" style="margin-bottom:0">${['beer', 'highball', 'wine', 'spirit'].map(kind => `<button type="button" class="icon-choice-btn ${kind === editIcon ? 'active' : ''}" data-edit-icon="${kind}"><span class="fav-chip-icon" style="color:${ICON_COLORS[kind]}">${DRINK_ICONS[kind]}</span><span>${ICON_LABELS[kind]}</span></button>`).join('')}</div></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="modal-field"><label>도수 (%)</label><input type="number" step="0.1" min="0.1" max="100" id="editDrinkAbv" value="${Number(d.abv)}"></div><div class="modal-field"><label>1회 용량 (ml)</label><input type="number" step="1" min="1" max="5000" id="editDrinkMl" value="${Number(d.ml)}"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="modal-field"><label>도수 (%)</label><input type="number" step="0.1" min="0.1" max="100" id="editDrinkAbv" value="${Number(d.abv)}"></div><div class="modal-field"><label>용량(ml)</label><input type="number" step="1" min="1" max="5000" id="editDrinkMl" value="${Number(d.ml)}"></div></div>
     <div class="modal-field" style="margin-bottom:4px"><label class="fav-check-label"><input type="checkbox" id="editDrinkFav" ${d.fav ? 'checked' : ''}><span>즐겨찾기 포함</span></label></div>
     <div class="modal-footer"><div class="modal-footer-right"><button type="button" class="modal-icon-btn" id="closeModalBtn2" aria-label="취소" title="취소">${UNDO_SVG}</button><button type="button" class="modal-icon-btn primary" id="saveDrinkEditBtn" aria-label="저장" title="저장">${CHECK_SVG}</button></div></div>
   `);
